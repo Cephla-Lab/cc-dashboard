@@ -584,6 +584,25 @@ def transcript_path(session):
     return path
 
 
+_titles = {}  # transcript path -> (bytes searched so far, latest title found)
+
+
+def title_for(path):
+    """The transcript's latest title. Only bytes added since the last call are searched, so a
+    working session's growing transcript is never read again from the start."""
+    try:
+        size = os.path.getsize(path)
+    except OSError:
+        return None
+    searched, title = _titles.get(path, (0, None))
+    if size < searched:  # rewritten: search it all again
+        searched, title = 0, None
+    if size > searched:
+        title = transcript_title(path, start=searched) or title
+        _titles[path] = (size, title)
+    return title
+
+
 def transcript_info(session):
     """(title, last message time, last text, pending tool) for a session; re-read only when its transcript changes."""
     path = transcript_path(session)
@@ -593,7 +612,7 @@ def transcript_info(session):
     version = (stat.st_mtime_ns, stat.st_size)
     cached = _transcript_info.get(path)
     if not cached or cached[0] != version:
-        info = (transcript_title(path), last_message_time(path), *last_blocks(path))
+        info = (title_for(path), last_message_time(path), *last_blocks(path))
         cached = _transcript_info[path] = (version, info)
     return cached[1]
 
