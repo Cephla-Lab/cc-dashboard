@@ -43,23 +43,33 @@ end run
 """
 
 
-def transcript_title(transcript_path):
-    """Latest session title recorded in the transcript, or None.
+TITLE_BLOCK = 1 << 19  # transcripts are read backwards this many bytes at a time
+
+
+def transcript_title(transcript_path, start=0):
+    """Latest session title recorded in the transcript after byte `start`, or None.
 
     Claude Code re-records the title every turn: the AI-written summary of the task, or the
     name you gave the session once you set one. The transcript format is internal to Claude
     Code, so this is best-effort; callers fall back to the documented `claude agents --json`.
+
+    Read backwards one block at a time, stopping at the first title: the last block almost always
+    has it, and when a title lies far back (transcripts reach hundreds of MB) memory stays at a block
+    plus one line, never the whole file.
     """
     try:
         with open(transcript_path, "rb") as f:
-            size = f.seek(0, os.SEEK_END)
-            for tail in (1 << 19, size):  # the last 512 KB almost always has it; else the whole file
-                f.seek(max(0, size - tail))
-                for line in reversed(f.read().splitlines()):
+            pos = f.seek(0, os.SEEK_END)
+            partial = b""  # the start of the line cut by the last block's edge
+            while pos > start:
+                step = min(TITLE_BLOCK, pos - start)
+                pos -= step
+                f.seek(pos)
+                lines = (f.read(step) + partial).split(b"\n")
+                partial = lines.pop(0) if pos > start else b""  # whole only once its start is read
+                for line in reversed(lines):
                     if b'"ai-title"' in line:
                         return json.loads(line).get("aiTitle") or None
-                if tail >= size:
-                    break
     except Exception:  # the title is a nicety; never let the lookup cost us the banner
         pass
     return None

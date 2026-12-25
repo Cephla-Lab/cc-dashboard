@@ -7,7 +7,7 @@
 #   ./install.sh --no-hook     install the dashboard only, leave ~/.claude/settings.json alone
 #   ./install.sh --uninstall   remove the files, the launcher and the banner hook
 #
-# Installs two Python files into ~/.claude/hooks, a `cc-dashboard` launcher into ~/.local/bin,
+# Installs three Python files into ~/.claude/hooks, a `cc-dashboard` launcher into ~/.local/bin,
 # and (unless --no-hook) one Notification hook into ~/.claude/settings.json. The settings file is
 # backed up first, is never touched when it isn't valid JSON, and an existing hook is left as is.
 set -eu
@@ -15,7 +15,7 @@ set -eu
 REPO_RAW="https://raw.githubusercontent.com/Cephla-Lab/cc-dashboard/main"
 HOOKS_DIR="$HOME/.claude/hooks"
 BIN_DIR="$HOME/.local/bin"
-FILES="cc_dashboard.py notify_needs_input.py"
+FILES="cc_dashboard.py notify_needs_input.py session_cost.py"
 
 wire_hook=yes
 uninstall=no

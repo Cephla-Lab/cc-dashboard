@@ -25,6 +25,10 @@ WORKING
 - **Finished sessions next**, freshest first, with how long ago Claude stopped and its closing
   question (or closing line). Sessions idle for over an hour are dimmed.
 - **Press a row's key** and that session's Terminal tab comes to the front.
+- **What each session costs**, at API prices: its last 30 minutes and its total, with the sums for all
+  sessions on the line above the keys. Counted from the token use in each transcript (subagents
+  included), so it runs a few percent under Claude Code's own figure: background requests are not
+  written to transcripts. A subscription is not billed per token; this measures use, not a bill.
 - **Titles are the task**, not `web-app-3f`: the AI-written session title, or the name you gave the
   session with `claude -n` / `/rename`.
 - Optional **macOS banner** when a session starts waiting, titled with the same task name.
